@@ -76,6 +76,20 @@ export const PAYMENT_TEXT: Record<PaymentState, { title: string; note: string }>
   paid: { title: "Получена", note: "Можно отгружать" },
 };
 
+const CHECK_PAYER = "На них выставлен счёт. Проверьте перед оплатой.";
+const PAYER_NOTE: Record<OrderState, string> = {
+  received: "На них выставим счёт. Проверьте, всё ли верно.",
+  matching: CHECK_PAYER,
+  decision: CHECK_PAYER,
+  awaiting_payment: CHECK_PAYER,
+  shipping: "На них выставлен счёт.",
+  completed: "На них выставлен счёт.",
+};
+
+const GOODS_NOTE_EMPTY = "Это список из вашей заявки. Когда подберём товары, рядом появятся предложения с ценой и сроком.";
+const GOODS_NOTE =
+  "Названия у поставщиков могут отличаться от ваших. Под каждым подобранным товаром видно, какие размеры совпали с заявкой. Ду и DN означают одно: условный диаметр в миллиметрах.";
+
 export interface OrderAction {
   id: ActionId;
   label: string;
@@ -92,6 +106,11 @@ export interface OrderView {
   actions: OrderAction[];
   steps: { id: StepId; title: string; progress: StepProgress }[];
   payment: PaymentState;
+  paymentNote: string;
+  payerNote: string;
+  goodsNote: string;
+  /** Сроки отгрузки ещё впереди. После завершения заказа показывать их нельзя. */
+  shippingAhead: boolean;
   total: { kopecks: number | null; label: string; note: string; final: boolean };
   invoice: { available: boolean; label: string; note: string };
   items: { item: OrderItem; view: ItemView }[];
@@ -117,6 +136,10 @@ export function buildView(order: Order, state: OrderState): OrderView {
     state,
     steps: STEPS.map((step, i) => ({ ...step, progress: STEP_PROGRESS[state][i] })),
     payment: PAYMENT[state],
+    paymentNote: state === "completed" ? "Заказ оплачен полностью" : PAYMENT_TEXT[PAYMENT[state]].note,
+    payerNote: PAYER_NOTE[state],
+    goodsNote: state === "received" ? GOODS_NOTE_EMPTY : GOODS_NOTE,
+    shippingAhead: state !== "completed",
     items: order.items.map((item) => ({ item, view: itemView(item, state) })),
     actions: [] as OrderAction[],
     need: null as string | null,
@@ -183,7 +206,7 @@ export function buildView(order: Order, state: OrderState): OrderView {
         now: "Собираем товары. Часть позиций отгрузим раньше остальных.",
         next: "Когда отгрузим последнюю позицию, заказ завершится.",
         total: { kopecks: total, label: `Оплачено за ${positions(priced)}`, note: "Доплачивать ничего не нужно", final: true },
-        invoice: { ...invoiceReady, note: `Счёт № ${order.invoice.number}, оплачен` },
+        invoice: { ...invoiceReady, note: `Счёт № ${order.invoice.number}` },
       };
     case "completed":
       return {
@@ -192,7 +215,7 @@ export function buildView(order: Order, state: OrderState): OrderView {
         now: `Отгрузили все ${positions(priced)}.`,
         next: "Больше ничего не требуется. Счёт и состав заказа останутся на этой странице.",
         total: { kopecks: total, label: `Оплачено за ${positions(priced)}`, note: "Заказ закрыт", final: true },
-        invoice: { ...invoiceReady, note: `Счёт № ${order.invoice.number}, оплачен` },
+        invoice: { ...invoiceReady, note: `Счёт № ${order.invoice.number}` },
       };
   }
 }

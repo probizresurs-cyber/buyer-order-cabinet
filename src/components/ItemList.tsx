@@ -7,6 +7,8 @@ import { Fitting } from "./Fitting";
 interface Props {
   items: OrderView["items"];
   total: OrderView["total"];
+  note: string;
+  shippingAhead: boolean;
 }
 
 const NO_OFFER: Record<Exclude<ItemView, "priced">, { title: string; note: string }> = {
@@ -28,7 +30,7 @@ function Matches({ client, supplier }: { client: string; supplier: string }) {
   );
 }
 
-export function ItemList({ items, total }: Props) {
+export function ItemList({ items, total, note, shippingAhead }: Props) {
   const priced = items.filter((row) => row.view === "priced").map((row) => row.item);
   const openCount = items.filter((row) => row.view === "waiting" || row.view === "not_found").length;
   const groups = groupByEta(priced);
@@ -37,7 +39,7 @@ export function ItemList({ items, total }: Props) {
     <section className="goods" aria-labelledby="goods-title">
       <div className="goods-head">
         <h2 id="goods-title">Товары</h2>
-        <p>Названия у поставщиков могут отличаться от ваших. Под каждым товаром видно, какие размеры совпали с заявкой. Ду и DN означают одно: условный диаметр в миллиметрах.</p>
+        <p>{note}</p>
       </div>
       <table className="items">
         <thead>
@@ -58,7 +60,9 @@ export function ItemList({ items, total }: Props) {
               <td className="c-pic">
                 <Fitting kind={fittingKind(item.clientName)} ghost={view !== "priced"} />
               </td>
-              <td className="c-client" data-label="Вы просили">{item.clientName}</td>
+              <td className="c-client" data-label="Вы просили">
+                <span className="asked">{item.clientName}</span>
+              </td>
               {view === "priced" ? (
                 <>
                   <td className="c-offer" data-label="Предлагаем">
@@ -66,7 +70,7 @@ export function ItemList({ items, total }: Props) {
                     <Matches client={item.clientName} supplier={item.supplierName ?? ""} />
                     <span className="sub">Артикул {item.supplierSku}</span>
                     <span className="sub">
-                      Отгрузка: {item.shippingEta ? dash(item.shippingEta) : "срок уточняем"}
+                      {shippingAhead ? `Отгрузка: ${item.shippingEta ? dash(item.shippingEta) : "срок уточняем"}` : "Отгружено"}
                     </span>
                   </td>
                   <td className="c-qty num" data-label="Кол-во">{item.quantity}&nbsp;{item.unit}</td>
@@ -89,7 +93,7 @@ export function ItemList({ items, total }: Props) {
       </table>
       {total.kopecks !== null && (
         <div className="goods-foot">
-          {groups.length > 0 && (
+          {shippingAhead && groups.length > 0 && (
             <div className="eta">
               <h3>Когда отгрузим</h3>
               <ul>

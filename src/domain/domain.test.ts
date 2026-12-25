@@ -55,6 +55,15 @@ describe("состояния", () => {
       if (shipping !== "next") expect(view.payment).toBe("paid");
     }
   });
+  it("тексты не спорят с состоянием", () => {
+    expect(buildView(order, "received").payerNote).not.toMatch(/выставлен/);
+    for (const state of ["shipping", "completed"] as const) {
+      expect(buildView(order, state).payerNote).not.toMatch(/перед оплатой/);
+    }
+    const done = buildView(order, "completed");
+    expect(done.shippingAhead).toBe(false);
+    expect(done.paymentNote).not.toMatch(/отгружать/);
+  });
   it("кнопки ведут в разрешённые состояния", () => {
     for (const action of buildView(order, "decision").actions) {
       expect(TRANSITIONS.decision).toContain(ACTION_TARGET[action.id]);

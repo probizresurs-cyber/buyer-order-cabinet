@@ -1,18 +1,22 @@
+import type { RefObject } from "react";
 import type { ActionId, OrderView } from "../domain/status";
 
 interface Props {
   view: OrderView;
   reply: string | null;
+  titleRef: RefObject<HTMLHeadingElement | null>;
   onAction: (action: ActionId) => void;
 }
 
 /** Ответы на три вопроса покупателя: что сейчас, что дальше, что нужно от меня. */
-export function StatusPanel({ view, reply, onAction }: Props) {
+export function StatusPanel({ view, reply, titleRef, onAction }: Props) {
   return (
     <div className="status">
       <div aria-live="polite">
         {reply && <p className="reply">{reply}</p>}
-        <h2>{view.title}</h2>
+        <h2 ref={titleRef} tabIndex={-1}>
+          {view.title}
+        </h2>
         <p className="now">{view.now}</p>
       </div>
       <dl className="answers">

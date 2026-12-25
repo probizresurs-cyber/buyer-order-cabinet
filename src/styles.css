@@ -49,6 +49,7 @@ b { font-weight: 650; }
 .head p { color: var(--deep-soft); }
 .summary { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 28px clamp(28px, 5vw, 72px); align-items: start; margin-top: clamp(20px, 3vw, 38px); }
 .status h2 { font-size: clamp(40px, 5.6vw, 68px); letter-spacing: -0.015em; line-height: 0.98; }
+.status h2:focus { outline: none; }
 .now { margin-top: 18px; font-size: 19px; max-width: 52ch; }
 .reply { color: #8fe0b8; font-weight: 600; margin-bottom: 12px; }
 .answers { margin-top: 28px; display: grid; gap: 16px; }
@@ -133,7 +134,8 @@ b { font-weight: 650; }
 .match span { font-weight: 400; }
 .sub { display: block; font-size: 15px; color: var(--soft); }
 .row.is-waiting .c-offer b, .row.is-not_found .c-offer b, .row.is-waiting .c-none, .row.is-not_found .c-none { color: var(--act); }
-.row.is-excluded .c-client { text-decoration: line-through; color: var(--soft); }
+.row.is-excluded .c-client { color: var(--soft); }
+.row.is-excluded .asked { text-decoration: line-through; }
 .row.is-queued .c-offer b { font-weight: 500; }
 .row.is-queued .c-none, .row.is-excluded .c-none, .row.is-excluded .c-qty { color: var(--soft); }
 .goods-foot { display: flex; justify-content: space-between; gap: 24px 40px; flex-wrap: wrap; padding-top: 26px; }
@@ -148,6 +150,11 @@ b { font-weight: 650; }
 .payer dt { color: var(--soft); }
 .payer dd { overflow-wrap: anywhere; }
 .foot { max-width: 1240px; margin: 0 auto; padding: 8px var(--pad) 36px; font-size: 15px; color: var(--soft); }
+
+@media (min-width: 901px) {
+  /* Первый отрезок начинается за краем экрана, поэтому заливку считаем от его видимой части */
+  .step:nth-child(1).is-current > .tube::after { inset: 0 auto 0 0; width: calc(50vw + 120px); }
+}
 
 @media (max-width: 900px) {
   .demo-tabs { display: none; }

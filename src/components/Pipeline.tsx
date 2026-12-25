@@ -4,6 +4,7 @@ import { PAYMENT_TEXT, type OrderView, type PaymentState, type StepProgress } fr
 interface Props {
   steps: OrderView["steps"];
   payment: PaymentState;
+  paymentNote: string;
 }
 
 const PROGRESS_TEXT: Record<StepProgress, string> = {
@@ -28,7 +29,7 @@ function Valve() {
  * Обработка заявки — труба, оплата — вентиль на ней перед отгрузкой.
  * Видно, что это разные процессы и что без оплаты отгрузка не начнётся.
  */
-export function Pipeline({ steps, payment }: Props) {
+export function Pipeline({ steps, payment, paymentNote }: Props) {
   return (
     <section className="flow" aria-label="Этапы заявки">
       <ol className="pipe">
@@ -48,7 +49,7 @@ export function Pipeline({ steps, payment }: Props) {
           <Valve />
           <span className="gate-text">
             <b>Оплата: {PAYMENT_TEXT[payment].title.toLowerCase()}</b>
-            <span className="mark">{PAYMENT_TEXT[payment].note}</span>
+            <span className="mark">{paymentNote}</span>
           </span>
         </li>
       </ol>
